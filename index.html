@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaStack - Sistema de Gestión de Farmacia</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        .crud-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .crud-box h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .crud-box input, .crud-box select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .crud-box button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .crud-box button:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .btn-ocultar { background-color: #6c757d !important; }
+        .btn-ventas { background-color: #2196F3 !important; }
+        .grid-2cols { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .container-user { display: flex; align-items: center; gap: 15px; }
+        @media (max-width: 768px) { .grid-2cols { grid-template-columns: 1fr; } }
+        
+        /* Modal para información */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            overflow-y: auto;
+        }
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 900px;
+            border-radius: 20px;
+            position: relative;
+            animation: modalFadeIn 0.3s;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+            transition: 0.3s;
+        }
+        .close-modal:hover { color: #f44336; }
+        .modal-header {
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 {
+            font-size: 28px;
+            color: var(--dark-color);
+        }
+        .modal-body {
+            line-height: 1.8;
+            color: #444;
+        }
+        .modal-body h3 {
+            color: var(--primary-color);
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        .modal-body p {
+            margin-bottom: 15px;
+        }
+        .modal-body ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        .modal-body li {
+            margin-bottom: 8px;
+        }
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .image-gallery img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .image-gallery img:hover {
+            transform: scale(1.05);
+        }
+        .info-badge {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        .last-updated {
+            color: #888;
+            font-size: 12px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Banner fijo */
+        .banner {
+            background: none;
+            height: auto;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .banner-fijo {
+            background-image: url('img/banner-farmacia.jpg');
+            background-size: cover;
+            background-position: center;
+            height: 50rem;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .banner-fijo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(100deg, #00000080, #00000020);
+        }
+        .banner-fijo .content-banner {
+            position: relative;
+            z-index: 1;
+            max-width: 90rem;
+            margin: 0 auto;
+            padding: 18rem 0;
+            text-align: left;
+        }
+        .banner-fijo .content-banner p {
+            color: white;
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+        }
+        .banner-fijo .content-banner h2 {
+            color: white;
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+        }
+        .banner-fijo .content-banner a {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 3rem;
+            border-radius: 3rem;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .banner-fijo .content-banner a:hover {
+            background: #1a6bc2;
+            transform: scale(1.05);
+        }
+        
+        @media (max-width: 768px) {
+            .banner-fijo { height: 40rem; }
+            .banner-fijo .content-banner { padding: 12rem 2rem; text-align: center; }
+            .banner-fijo .content-banner h2 { font-size: 2.5rem; }
+        }
+        @media (max-width: 480px) {
+            .banner-fijo { height: 35rem; }
+            .banner-fijo .content-banner { padding: 8rem 1.5rem; }
+            .banner-fijo .content-banner h2 { font-size: 2rem; }
+        }
+        
+        .container-features {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 3rem;
+            padding: 3rem 0;
+        }
+        .card-feature {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: transform 0.3s;
+        }
+        .card-feature:hover { transform: translateY(-5px); }
+        .card-feature i { font-size: 2.7rem; color: var(--primary-color); }
+        .feature-content span { font-weight: 700; font-size: 1.3rem; }
+        .feature-content p { color: #777; }
+        
+        .top-categories { padding: 4rem 0; }
+        .container-categories {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 3rem;
+        }
+        .card-category {
+            height: 25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2rem;
+            gap: 2rem;
+            transition: transform 0.3s;
+            cursor: pointer;
+            text-align: center;
+            background-size: cover;
+            background-position: center;
+        }
+        .card-category:hover { transform: translateY(-5px); }
+        .card-category p {
+            font-size: 2.4rem;
+            color: white !important;
+            font-weight: bold;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+        }
+        .card-category span {
+            color: white !important;
+            font-size: 1.6rem;
+            background: rgba(0,0,0,0.6);
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            display: inline-block;
+        }
+        .category-analgesicos { background-image: linear-gradient(#00000080,#00000080), url('img/analgesicos.jpg'); background-size: cover; }
+        .category-Vitaminas { background-image: linear-gradient(#00000080,#00000080), url('img/vitaminas.jpg'); background-size: cover; }
+        .category-cuidado_personal { background-image: linear-gradient(#00000080,#00000080), url('img/cuidado-personal.jpg'); background-size: cover; }
+        
+        .top-products { padding: 4rem 0 2rem 0; }
+        .container-products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .card-product {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-product:hover { transform: translateY(-5px); }
+        .card-product .container-img { position: relative; height: 200px; overflow: hidden; }
+        .card-product .container-img img { width: 100%; height: 100%; object-fit: cover; }
+        .discount {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .content-card-product { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .stars { display: flex; gap: 5px; color: #ffc107; font-size: 14px; }
+        .card-product h3 { font-size: 18px; color: var(--dark-color); font-weight: 600; }
+        .price { font-size: 22px; font-weight: bold; color: var(--primary-color); display: flex; align-items: center; gap: 10px; }
+        .price span { font-size: 14px; color: #999; text-decoration: line-through; font-weight: normal; }
+        
+        .container-blogs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 3rem;
+            padding: 2rem 0;
+        }
+        .card-blog {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card-blog:hover { transform: translateY(-5px); }
+        .card-blog .container-img { width: 100%; height: 25rem; overflow: hidden; }
+        .card-blog .container-img img { width: 100%; height: 100%; object-fit: cover; }
+        .content-blog { padding: 2rem; }
+        .content-blog h3 { font-size: 2rem; color: var(--dark-color); margin-bottom: 0.5rem; }
+        .content-blog span { display: block; color: var(--primary-color); font-size: 1.2rem; margin-bottom: 1rem; }
+        .content-blog p { font-size: 1.4rem; color: #555; line-height: 1.6; margin-bottom: 1.5rem; }
+        .btn-read-more {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 2rem;
+            font-size: 1.2rem;
+            transition: background 0.3s;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-read-more:hover { background: var(--dark-color); }
+        
+        .footer { background: var(--primary-color); color: white; margin-top: 4rem; }
+        .container-footer { display: flex; flex-direction: column; gap: 4rem; padding: 3rem; }
+        .menu-footer { display: grid; grid-template-columns: repeat(3,1fr) 30rem; gap: 3rem; }
+        .title-footer { font-weight: 600; font-size: 1.6rem; margin-bottom: 1rem; }
+        .contact-info ul li, .information ul li, .my-account ul li { list-style: none; font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .information ul li a, .my-account ul li a { color: white; text-decoration: none; }
+        .information ul li a:hover, .my-account ul li a:hover { color: var(--dark-color); }
+        .content p { font-size: 1.4rem; margin-bottom: 1rem; }
+        .content input {
+            background: none;
+            border: none;
+            border-bottom: 2px solid #d2b495;
+            padding: 1rem 0;
+            width: 100%;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        .content button {
+            border: none;
+            background: black;
+            color: white;
+            padding: 1rem 3rem;
+            border-radius: 2rem;
+            cursor: pointer;
+        }
+        .content button:hover { background: white; color: var(--primary-color); }
+        .copyright { display: flex; justify-content: center; padding-top: 2rem; border-top: 1px solid #d2b495; }
+        .copyright p { font-size: 1.6rem; }
+        
+        .btn-ir-arriba {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        .btn-ir-arriba:hover { background: var(--dark-color); transform: translateY(-3px); }
+        .btn-ir-arriba.visible { display: flex; }
+        
+        .heading-1 { text-align: center; font-weight: 600; font-size: 3rem; color: var(--dark-color); margin-bottom: 3rem; }
+        .container { max-width: 120rem; margin: 0 auto; }
+        .main-content { background-color: #f4f8fb; }
+        .container-hero { background-color: #f4f8fb; }
+        .hero { display: flex; justify-content: space-between; align-items: center; padding: 2rem 0; }
+        .customer-support { display: flex; align-items: center; gap: 2rem; }
+        .customer-support i { font-size: 3.3rem; color: var(--primary-color); }
+        .container-logo { display: flex; align-items: center; gap: 0.5rem; }
+        .container-logo i { font-size: 3rem; color: var(--primary-color); }
+        .container-logo h1 a { text-decoration: none; color: #0f2a44; font-size: 3rem; text-transform: uppercase; }
+        .container-navbar { background-color: var(--primary-color); }
+        .navbar { display: flex; justify-content: center; align-items: center; padding: 1rem 0; }
+        .menu { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; }
+        .menu li { list-style: none; }
+        .menu a { text-decoration: none; font-size: 1.3rem; color: white; font-weight: 600; text-transform: uppercase; transition: all 0.3s; }
+        .menu a:hover { color: #ff9800; }
+        .crud { padding: 80px; background: #eef4fa; }
+        .crud h2 { text-align: center; font-size: 3rem; margin-bottom: 40px; color: #0f2a44; }
+        
+        :root { --primary-color: #2e86de; --background-color: #f4f8fb; --dark-color: #0f2a44; }
+        html { font-size: 62.5%; font-family: 'Poppins', sans-serif; scroll-behavior: smooth; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        @media (max-width: 768px) {
+            .container-features { grid-template-columns: repeat(2, 1fr); }
+            .container-categories { grid-template-columns: 1fr; }
+            .container-blogs { grid-template-columns: 1fr; }
+            .menu-footer { grid-template-columns: 1fr; gap: 2rem; }
+            .crud { padding: 2rem; }
+            .menu { gap: 1rem; }
+            .menu li a { font-size: 1.1rem; }
+        }
+        @media (max-width: 480px) {
+            .container-features { grid-template-columns: 1fr; }
+            .hero { flex-direction: column; gap: 1rem; text-align: center; }
+            .crud h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container-hero">
+        <div class="container hero">
+            <div class="customer-support">
+                <i class="fa-solid fa-headset"></i>
+                <div class="content-customer-support">
+                    <span class="text">Soporte Farmacéutico</span>
+                    <span class="number">800-123-4567</span>
+                </div>
+            </div>
+            <div class="container-logo">
+                <i class="fa-solid fa-prescription-bottle-medical"></i>
+                <h1 class="logo"><a href="/">PharmaStack</a></h1>
+            </div>
+            <div class="container-user"></div>
+        </div>
+    </div>
+    <div class="container-navbar">
+        <nav class="navbar container">
+            <ul class="menu">
+                <li><a href="#" class="scroll-link" data-target="inicio">Inicio</a></li>
+                <li><a href="#" class="scroll-link" data-target="medicamentos-destacados">Medicamentos</a></li>
+                <li><a href="#" class="scroll-link" data-target="categorias">Vitaminas</a></li>
+                <li><a href="#" class="scroll-link" data-target="cuidado-personal">Cuidado Personal</a></li>
+                <li><a href="#" class="scroll-link" data-target="blog">Blog Salud</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<!-- Banner fijo -->
+<section class="banner" id="inicio">
+    <div class="banner-fijo">
+        <div class="content-banner">
+            <p>Farmacia Inteligente</p>
+            <h2>Gestión Moderna <br> para Farmacias</h2>
+            <a href="#" class="scroll-link" data-target="medicamentos-destacados">Explorar Productos</a>
+        </div>
+    </div>
+</section>
+
+<!-- CRUD Panel -->
+<section class="crud">
+    <h2 style="text-align: center; color: #2c3e50; margin-bottom: 30px;">Panel de Administración</h2>
+    
+    <div class="crud-box" id="seccionAgregarMedicamento" style="display: block;">
+        <h3>➕ Agregar medicamento</h3>
+        <input id="nombre" placeholder="Nombre medicamento *">
+        <input id="tipo" placeholder="Tipo *">
+        <input id="precio" placeholder="Precio *">
+        <input id="cantidad" placeholder="Cantidad *">
+        <input id="stockMinimo" placeholder="Stock mínimo para alerta" value="5">
+        <input id="fechaCaducidad" type="date">
+        <button onclick="agregarMedicamento()">Agregar</button>
+        <button onclick="limpiarAgregar()">Limpiar</button>
+    </div>
+    
+    <div class="crud-box" id="panelAlertas">
+        <h3>🚨 Alertas de Inventario</h3>
+        <div id="contenidoAlertas"></div>
+        <button onclick="verificarAlertas()" style="background-color: #ff9800;">Actualizar alertas</button>
+    </div>
+    
+    <div class="crud-box" id="seccionBuscarNombre" style="display: block;">
+        <h3>🔍 Buscar medicamento por NOMBRE</h3>
+        <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+            <input id="buscarNombre" placeholder="Ej: Paracetamol, Ibuprofeno..." style="flex: 1; padding: 10px;">
+            <button onclick="buscarPorNombre()" style="background-color: #2196F3;"><i class="fa-solid fa-search"></i> Buscar</button>
+            <button onclick="limpiarBusquedaNombre()" style="background-color: #6c757d;"><i class="fa-solid fa-eraser"></i> Limpiar</button>
+        </div>
+        <div id="resultado_busqueda_nombre" style="margin-top: 10px; padding: 15px; background-color: #f5f5f5; border-radius: 5px; min-height: 50px; overflow-x: auto;"></div>
+    </div>
+    
+    <div class="crud-box" id="seccionBuscarId" style="display: block;">
+        <h3>🔢 Buscar medicamento por ID</h3>
+        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+            <input id="buscarId" placeholder="Ingrese ID del medicamento" style="flex: 1;">
+            <button onclick="buscarMedicamento()">Buscar</button>
+            <button onclick="limpiarBusqueda()">Limpiar</button>
+        </div>
+        <div id="resultado_busqueda" style="margin-top: 10px; padding: 15px; background-color: #f5f5f5; border-radius: 5px; min-height: 50px;"></div>
+    </div>
+    
+    <div class="crud-box" id="seccionInventario" style="display: block;">
+        <h3>📊 Inventario</h3>
+        <button onclick="verMedicamentos()">Mostrar inventario</button>
+        <button onclick="ocultarInventario()" class="btn-ocultar">Ocultar inventario</button>
+        <div id="contenedorInventario" style="display: none; margin-top: 15px; overflow-x: auto;">
+            <table id="tablaMedicamentos"><thead><tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Precio</th><th>Cantidad</th><th>Stock Mínimo</th><th>Fecha Caducidad</th><th>Acciones</th></tr></thead><tbody id="listaMedicamentos"></tbody></table>
+        </div>
+    </div>
+    
+    <div class="crud-box" id="seccionModificarMedicamento" style="display: block;">
+        <h3>✏️ Modificar medicamento</h3>
+        <input id="idEditar" placeholder="ID medicamento"><input id="nombreEditar" placeholder="Nuevo nombre"><input id="tipoEditar" placeholder="Nuevo tipo">
+        <input id="precioEditar" placeholder="Nuevo precio"><input id="cantidadEditar" placeholder="Nueva cantidad">
+        <input id="stockMinimoEditar" placeholder="Nuevo stock mínimo" value="5"><input id="fechaCaducidadEditar" type="date">
+        <button onclick="editarMedicamento()">Actualizar</button><button onclick="limpiarEditar()">Limpiar</button>
+    </div>
+    
+    <div class="crud-box" id="seccionRegistrarVenta" style="display: block;">
+        <h3>💰 Registrar venta</h3>
+        <input id="medVentaNombre" list="listaMedicamentosVenta" placeholder="Nombre del medicamento..." oninput="seleccionarMedicamentoPorNombre()" autocomplete="off">
+        <datalist id="listaMedicamentosVenta"></datalist>
+        <input id="medVentaId" placeholder="ID" readonly><input id="cantVenta" placeholder="Cantidad" type="number"><input id="precioVenta" placeholder="Precio" type="number" step="0.01">
+        <div id="stockActual" style="margin: 10px 0; padding: 10px; background: #e3f2fd; border-radius: 5px;"></div>
+        <button onclick="registrarVenta()">Registrar venta</button><button onclick="limpiarVenta()">Limpiar</button>
+    </div>
+    
+    <div class="crud-box" id="seccionHistorialVentas" style="display: block;">
+        <h3>📜 Historial de Ventas</h3>
+        <button onclick="verVentas()" class="btn-ventas">Mostrar ventas</button><button onclick="ocultarVentas()" class="btn-ocultar">Ocultar ventas</button>
+        <div id="contenedorVentas" style="display: none; margin-top: 15px; overflow-x: auto;"><table id="tablaVentas"><thead><tr><th>ID Venta</th><th>ID Medicamento</th><th>Medicamento</th><th>Cantidad</th><th>Precio Unit.</th><th>Total</th><th>Fecha</th></tr></thead><tbody id="listaVentas"></tbody></table></div>
+    </div>
+    
+     ========== SECCIÓN CLIENTES ==========
+    <div class="crud-box" id="seccionClientes">
+        <h3>👥 Gestión de Clientes</h3>
+        <div class="grid-2cols">
+            <input type="text" id="clienteNombre" placeholder="Nombre *">
+            <input type="text" id="clienteApellidoPaterno" placeholder="Apellido Paterno *">
+            <input type="text" id="clienteApellidoMaterno" placeholder="Apellido Materno">
+            <input type="text" id="clienteTelefono" placeholder="Teléfono">
+            <input type="email" id="clienteEmail" placeholder="Email">
+            <input type="text" id="clienteDireccion" placeholder="Dirección">
+        </div>
+        <button onclick="agregarCliente()">➕ Agregar Cliente</button>
+        <button onclick="limpiarCliente()">🗑️ Limpiar</button>
+        <button onclick="verClientes()">📋 Mostrar Clientes</button>
+        <button onclick="ocultarClientes()">👁️ Ocultar</button>
+        <div id="contenedorClientes" style="display: none; margin-top: 15px; overflow-x: auto;">
+            <table id="tablaClientes">
+                <thead><tr><th>ID</th><th>Nombre</th><th>Apellido Paterno</th><th>Apellido Materno</th><th>Teléfono</th><th>Email</th><th>Dirección</th><th>Acciones</th></tr></thead>
+                <tbody id="listaClientes"></tbody>
+            </table>
+        </div>
+    </div>
+    
+   ========== SECCIÓN PROVEEDORES==========
+    <div class="crud-box" id="seccionProveedores">
+        <h3>🏭 Gestión de Proveedores</h3>
+        <div class="grid-2cols">
+            <input type="text" id="proveedorEmpresa" placeholder="Empresa *">
+            <input type="text" id="proveedorContactoNombre" placeholder="Contacto nombre">
+            <input type="text" id="proveedorContactoApellidoPaterno" placeholder="Apellido Paterno">
+            <input type="text" id="proveedorContactoApellidoMaterno" placeholder="Apellido Materno">
+            <input type="text" id="proveedorTelefono" placeholder="Teléfono">
+            <input type="email" id="proveedorEmail" placeholder="Email">
+            <input type="text" id="proveedorDireccion" placeholder="Dirección">
+        </div>
+        <button onclick="agregarProveedor()">➕ Agregar Proveedor</button>
+        <button onclick="limpiarProveedor()">🗑️ Limpiar</button>
+        <button onclick="verProveedores()">📋 Mostrar Proveedores</button>
+        <button onclick="ocultarProveedores()">👁️ Ocultar</button>
+        <div id="contenedorProveedores" style="display: none; margin-top: 15px; overflow-x: auto;">
+            <table id="tablaProveedores">
+                <thead><tr><th>ID</th><th>Empresa</th><th>Contacto</th><th>Teléfono</th><th>Email</th><th>Dirección</th><th>Acciones</th></tr></thead>
+                <tbody id="listaProveedores"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<main class="main-content">
+    <section class="container container-features">
+        <div class="card-feature"><i class="fa-solid fa-truck-medical"></i><div class="feature-content"><span>Entrega rápida</span><p>Medicamentos disponibles 24h</p></div></div>
+        <div class="card-feature"><i class="fa-solid fa-capsules"></i><div class="feature-content"><span>Medicamentos certificados</span><p>Productos aprobados</p></div></div>
+        <div class="card-feature"><i class="fa-solid fa-heart-pulse"></i><div class="feature-content"><span>Atención profesional</span><p>Asesoría especializada</p></div></div>
+        <div class="card-feature"><i class="fa-solid fa-headset"></i><div class="feature-content"><span>Soporte 24/7</span><p>Consulta en línea</p></div></div>
+    </section>
+
+    <section id="categorias" class="container top-categories">
+        <h1 class="heading-1">Categorías Principales</h1>
+        <div class="container-categories">
+            <div class="card-category category-analgesicos" onclick="abrirModal('analgesicos')"><p>Analgésicos</p><span>Ver más</span></div>
+            <div class="card-category category-Vitaminas" onclick="abrirModal('vitaminas')"><p>Vitaminas</p><span>Ver más</span></div>
+            <div class="card-category category-cuidado_personal" onclick="abrirModal('cuidado-personal')"><p>Cuidado Personal</p><span>Ver más</span></div>
+        </div>
+    </section>
+
+    <section id="medicamentos-destacados" class="container top-products">
+        <h1 class="heading-1">Medicamentos Destacados</h1>
+        <div class="container-products" id="productos-container"></div>
+    </section>
+
+    <section id="cuidado-personal" class="container top-products">
+        <h1 class="heading-1">Cuidado Personal</h1>
+        <div class="container-products">
+            <div class="card-product"><div class="container-img"><img src="img/crema-hidratante.jpg" alt="Crema Hidratante" onerror="this.src='https://via.placeholder.com/200'"></div><div class="content-card-product"><div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></div><h3>Crema Hidratante</h3><p class="price">$89</p></div></div>
+            <div class="card-product"><div class="container-img"><img src="img/protector-solar.jpg" alt="Protector Solar" onerror="this.src='https://via.placeholder.com/200'"></div><div class="content-card-product"><div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i></div><h3>Protector Solar</h3><p class="price">$45</p></div></div>
+        </div>
+    </section>
+
+    <section id="blog" class="container blogs">
+        <h1 class="heading-1">Consejos de Salud</h1>
+        <div class="container-blogs">
+            <div class="card-blog"><div class="container-img"><img src="img/vitaminaC.jpg" alt="Vitaminas" onerror="this.src='https://via.placeholder.com/400x250'"></div><div class="content-blog"><h3>Importancia de las vitaminas</h3><span>10 Marzo 2026</span><p>Las vitaminas son esenciales para el funcionamiento del organismo. Ayudan a fortalecer el sistema inmunológico, mejorar la visión, mantener huesos fuertes y prevenir enfermedades crónicas. Una dieta balanceada rica en frutas, verduras y alimentos naturales es la mejor fuente de vitaminas.</p><div class="btn-read-more" onclick="abrirModal('vitaminas')">Leer más</div></div></div>
+            <div class="card-blog"><div class="container-img"><img src="img/recomendacion.jpg" alt="Recomendaciones" onerror="this.src='https://via.placeholder.com/400x250'"></div><div class="content-blog"><h3>Uso responsable de medicamentos</h3><span>5 Marzo 2026</span><p>Siempre consulte con un profesional antes de consumir medicamentos. No automedicarse, respetar las dosis indicadas y verificar la fecha de caducidad son prácticas esenciales para garantizar tu seguridad y salud. Los medicamentos caducados pueden ser peligrosos.</p><div class="btn-read-more" onclick="abrirModal('analgesicos')">Leer más</div></div></div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="container container-footer">
+        <div class="menu-footer">
+            <div class="contact-info"><p class="title-footer">Información de Contacto</p><ul><li>Dirección: Av. Salud 123, Ciudad</li><li>Teléfono: 800-123-4567</li><li>Email: soporte@pharmastack.com</li></ul></div>
+            <div class="information"><p class="title-footer">Información</p><ul><li><a href="#">Acerca de nosotros</a></li><li><a href="#">Política de privacidad</a></li><li><a href="#">Términos y condiciones</a></li><li><a href="#">Contacto</a></li></ul></div>
+            <div class="my-account"><p class="title-footer">Mi cuenta</p><ul><li><a href="#">Mi perfil</a></li><li><a href="#">Historial de compras</a></li><li><a href="#">Lista de deseos</a></li></ul></div>
+            <div class="newsletter"><p class="title-footer">Boletín</p><div class="content"><p>Recibe información sobre nuevos medicamentos, promociones y consejos de salud.</p><input type="email" placeholder="Ingresa tu correo"><button>Suscribirse</button></div></div>
+        </div>
+        <div class="copyright"><p>PharmaStack - Sistema Inteligente de Gestión de Farmacias © 2026</p></div>
+    </div>
+</footer>
+
+<button class="btn-ir-arriba" id="btnIrArriba"><i class="fa-solid fa-arrow-up"></i></button>
+
+<div id="infoModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <div id="modal-content-inner"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="app.js"></script>
+<script>
+    // Scroll suave
+    document.querySelectorAll('.scroll-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            let target = this.getAttribute('data-target') === 'inicio' ? document.querySelector('.banner') : document.getElementById(this.getAttribute('data-target'));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+
+    window.addEventListener('scroll', () => { document.getElementById('btnIrArriba').classList.toggle('visible', window.scrollY > 300); });
+    document.getElementById('btnIrArriba').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    const modal = document.getElementById('infoModal');
+    const closeModal = document.querySelector('.close-modal');
+    closeModal.onclick = () => modal.style.display = 'none';
+    window.onclick = (e) => { if (e.target == modal) modal.style.display = 'none'; };
+
+    function abrirModal(tipo) {
+        const contenido = { analgesicos: obtenerInfoAnalgesicos(), vitaminas: obtenerInfoVitaminas(), 'cuidado-personal': obtenerInfoCuidadoPersonal() };
+        document.getElementById('modal-content-inner').innerHTML = contenido[tipo];
+        modal.style.display = 'block';
+    }
+
+    function obtenerInfoAnalgesicos() {
+        return `<div class="modal-header"><h2><i class="fa-solid fa-tablets"></i> Analgésicos: qué son, para qué sirven y cómo se clasifican</h2></div>
+        <div class="modal-body">
+            <p><span class="info-badge">Medicamentos Fact Checked</span> <span class="info-badge">Actualizado 2026</span></p>
+            <div class="image-gallery" id="galeria-analgesicos"></div>
+            <p>Los <strong>analgésicos</strong> son fármacos destinados a suprimir o aliviar el dolor. Dado que las sensaciones dolorosas tienen orígenes muy dispares, se han desarrollado diversas familias de medicamentos para tratar el dolor muscular, de cabeza, oncológico, postoperatorio…</p>
+            <h3><i class="fa-solid fa-chart-simple"></i> Clasificación de los analgésicos</h3>
+            <p>Se dividen en cuatro grandes grupos:</p>
+            <ul><li><strong>Antiinflamatorios no esteroideos (AINE) y paracetamol</strong> - Ibuprofeno, naproxeno, dexketoprofeno, aspirina</li>
+            <li><strong>Opiáceos menores</strong> - Codeína, tramadol</li>
+            <li><strong>Opiáceos mayores</strong> - Morfina, fentanilo</li>
+            <li><strong>Fármacos adyuvantes</strong> - Corticoides, antidepresivos, anticonvulsivantes</li></ul>
+            <h3><i class="fa-solid fa-capsules"></i> Antiinflamatorios no esteroideos (AINE) y paracetamol</h3>
+            <p>Los AINE tienen propiedades antiinflamatorias, analgésicas y antipiréticas. El <strong>paracetamol</strong> se usa para dolor leve o moderado y fiebre. El <strong>ibuprofeno</strong> es eficaz para dolores de intensidad leve a moderada. El <strong>naproxeno</strong> es el segundo AINE más consumido.</p>
+            <h3><i class="fa-solid fa-syringe"></i> Opiáceos mayores y menores</h3>
+            <p>Los opiáceos menores como la <strong>codeína</strong> y el <strong>tramadol</strong> se usan para dolor moderado. Los opiáceos mayores como la <strong>morfina</strong> y el <strong>fentanilo</strong> (50-100 veces más potente que la morfina) se reservan para dolor severo.</p>
+            <h3><i class="fa-solid fa-pills"></i> Fármacos adyuvantes</h3>
+            <p>Incluyen corticoides, antidepresivos y anticonvulsivantes. El <strong>metamizol (Nolotil)</strong> se sigue usando en España con indicaciones muy concretas.</p>
+            <div class="last-updated"><i class="fa-regular fa-calendar"></i> Actualizado a: Jueves, 6 Febrero, 2025 - María Sánchez-Monge</div>
+        </div>`;
+    }
+
+    function obtenerInfoVitaminas() {
+        return `<div class="modal-header"><h2><i class="fa-solid fa-leaf"></i> Vitaminas: qué son, tipos y funciones</h2></div>
+        <div class="modal-body">
+            <div class="image-gallery" id="galeria-vitaminas"></div>
+            <p>Las <strong>vitaminas</strong> son sustancias que ayudan al correcto funcionamiento del organismo de los seres vivos pero que generalmente no son sintetizadas por el cuerpo, es decir, deben obtenerse a través de la alimentación.</p>
+            <h3><i class="fa-solid fa-water"></i> Tipos de vitaminas</h3>
+            <ul><li><strong>Hidrosolubles</strong> (solubles en agua): Complejo B (B1, B2, B3, B5, B6, B7, B8, B9, B12) y Vitamina C</li>
+            <li><strong>Liposolubles</strong> (solubles en grasas): Vitaminas A, D, E y K</li></ul>
+            <h3><i class="fa-solid fa-brain"></i> Funciones de las vitaminas</h3>
+            <ul><li><strong>Vitamina A</strong>: Mantiene dientes, tejidos óseos y visión</li>
+            <li><strong>Vitamina B12</strong>: Esencial para el cerebro y sistema nervioso</li>
+            <li><strong>Vitamina C</strong>: Antioxidante, fortalece el sistema inmunológico</li>
+            <li><strong>Vitamina D</strong>: Fundamental para el metabolismo del calcio y huesos</li>
+            <li><strong>Vitamina E</strong>: Poderoso antioxidante</li>
+            <li><strong>Vitamina K</strong>: Esencial para la coagulación sanguínea</li></ul>
+            <h3><i class="fa-solid fa-apple-alt"></i> Alimentos ricos en vitaminas</h3>
+            <ul><li><strong>Vitamina A</strong>: Zanahoria, calabaza, espinacas</li>
+            <li><strong>Vitamina C</strong>: Naranja, limón, kiwi, pimientos</li>
+            <li><strong>Vitamina D</strong>: Pescados grasos (salmón, sardinas), yema de huevo</li>
+            <li><strong>Vitaminas B</strong>: Carnes, huevos, legumbres, cereales integrales</li>
+            <li><strong>Vitamina E</strong>: Frutos secos, aceites vegetales, aguacate</li></ul>
+            <div class="last-updated"><i class="fa-regular fa-calendar"></i> Las vitaminas son esenciales para prevenir enfermedades y mantener un cuerpo saludable</div>
+        </div>`;
+    }
+
+    function obtenerInfoCuidadoPersonal() {
+        return `<div class="modal-header"><h2><i class="fa-solid fa-spa"></i> Cuidados Personales</h2></div>
+        <div class="modal-body">
+            <div class="image-gallery" id="galeria-cuidado"></div>
+            <p>Los <strong>cuidados personales</strong> son un conjunto de prácticas y hábitos que una persona adopta para mantener su salud, bienestar y apariencia.</p>
+            <h3><i class="fa-solid fa-hand-holding-heart"></i> Áreas principales</h3>
+            <ul><li><strong>Higiene personal</strong>: Baño diario, cepillado de dientes, cuidado de la piel</li>
+            <li><strong>Alimentación saludable</strong>: Frutas, verduras, proteínas magras, granos enteros</li>
+            <li><strong>Ejercicio físico regular</strong>: Mejora salud cardiovascular y libera endorfinas</li>
+            <li><strong>Cuidado emocional y mental</strong>: Meditación, lectura, relaciones saludables</li>
+            <li><strong>Cuidado de la piel</strong>: Limpieza, hidratación y protección solar</li>
+            <li><strong>Sueño reparador</strong>: Fundamental para la recuperación del cuerpo</li></ul>
+            <h3><i class="fa-solid fa-heartbeat"></i> Beneficios del autocuidado</h3>
+            <p>El autocuidado impacta directamente en la <strong>autoestima</strong>. Dedicar tiempo a uno mismo mejora la percepción personal, reduce el estrés y previene enfermedades.</p>
+            <h3><i class="fa-solid fa-calendar-check"></i> Recomendaciones diarias</h3>
+            <ul><li>Bebe al menos 2 litros de agua al día</li>
+            <li>Duerme entre 7-8 horas diarias</li>
+            <li>Realiza ejercicio 30 minutos al día</li>
+            <li>Usa protector solar diariamente</li>
+            <li>Mantén una rutina de limpieza facial</li></ul>
+            <div class="last-updated"><i class="fa-regular fa-calendar"></i> El autocuidado es la base de una vida plena y saludable</div>
+        </div>`;
+    }
+
+    function cargarImagenesGaleria() {
+        const galeriaAnalgesicos = document.getElementById('galeria-analgesicos');
+        if (galeriaAnalgesicos) galeriaAnalgesicos.innerHTML = `<img src="img/paracetamol.jpg" alt="Paracetamol" onerror="this.src='https://via.placeholder.com/200'"><img src="img/ibuprofeno.jpg" alt="Ibuprofeno" onerror="this.src='https://via.placeholder.com/200'"><img src="img/aspirina.jpg" alt="Aspirina" onerror="this.src='https://via.placeholder.com/200'"><img src="img/Diclofenaco.jpg" alt="Diclofenaco" onerror="this.src='https://via.placeholder.com/200'>`;
+        
+        const galeriaVitaminas = document.getElementById('galeria-vitaminas');
+        if (galeriaVitaminas) galeriaVitaminas.innerHTML = `<img src="img/vitaminaC.jpg" alt="Vitamina C" onerror="this.src='https://via.placeholder.com/200'"><img src="img/vitaminas.jpg" alt="Vitaminas" onerror="this.src='https://via.placeholder.com/200'"><img src="img/frutas.jpg" alt="Frutas" onerror="this.src='https://via.placeholder.com/200'"><img src="img/verduras.jpg" alt="Verduras" onerror="this.src='https://via.placeholder.com/200'>`;
+        
+        const galeriaCuidado = document.getElementById('galeria-cuidado');
+        if (galeriaCuidado) galeriaCuidado.innerHTML = `<img src="img/crema-hidratante.jpg" alt="Crema hidratante" onerror="this.src='https://via.placeholder.com/200'"><img src="img/protector-solar.jpg" alt="Protector solar" onerror="this.src='https://via.placeholder.com/200'"><img src="img/ejercicio.jpg" alt="Ejercicio" onerror="this.src='https://via.placeholder.com/200'"><img src="img/meditacion.jpg" alt="Meditación" onerror="this.src='https://via.placeholder.com/200'>`;
+    }
+
+    const productosDestacados = [
+        { nombre: "Paracetamol", precio: 16, imagen: "Paracetamol.jpg", rating: 4, descuento: true },
+        { nombre: "Ibuprofeno", precio: 24, imagen: "ibuprofeno.jpg", rating: 3, descuento: false },
+        { nombre: "Vitamina C", precio: 89, imagen: "vitaminaC.jpg", rating: 5, descuento: true }
+    ];
+    
+    function generarEstrellas(r) { let s=''; for(let i=1;i<=5;i++) s+= i<=r ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>'; return s; }
+    
+    function cargarProductos() {
+        const container = document.getElementById('productos-container');
+        if(container) { container.innerHTML = ''; productosDestacados.forEach(p => { container.innerHTML += `<div class="card-product"><div class="container-img"><img src="img/${p.imagen}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/200'">${p.descuento ? '<span class="discount">-10%</span>' : ''}</div><div class="content-card-product"><div class="stars">${generarEstrellas(p.rating)}</div><h3>${p.nombre}</h3><p class="price">$${p.precio}${p.descuento ? `<span>$${p.precio}</span>` : ''}</p></div></div>`; }); }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => { 
+        cargarProductos(); 
+        cargarImagenesGaleria(); 
+    });
+    
+    window.abrirModal = abrirModal;
+</script>
+</body>
+</html>
