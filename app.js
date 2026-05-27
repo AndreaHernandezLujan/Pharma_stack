@@ -1,4 +1,5 @@
-const API = "http://localhost:3000";
+//const API = "http://localhost:3000";
+const API = "https://pharmastack-app.onrender.com";
 let token = localStorage.getItem('token');
 let usuarioActual = JSON.parse(localStorage.getItem('usuario') || '{}');
 
